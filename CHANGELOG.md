@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.6.3 (2026-12-08)
+
+- [6131480](https://github.com/craigahobbs/chisel/commit/6131480) - update markdown-up tarball \(markdown-up 5.3.1, PicoVox 2.0.7\)
+
 ## 2.6.2 (2026-12-08)
 
 - [d3eb125](https://github.com/craigahobbs/chisel/commit/d3eb125) - update markdown-up tarball \(markdown-up 5.3.1, PicoVox 2.0.6\)
