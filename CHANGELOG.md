@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.6.7 (2026-12-11)
+
+- [bebda37](https://github.com/craigahobbs/chisel/commit/bebda37) - update markdown-up tarball \(markdown-up 5.4.1, PicoVox 2.0.9\)
+
 ## 2.6.6 (2026-12-11)
 
 - [73b6862](https://github.com/craigahobbs/chisel/commit/73b6862) - update markdown-up tarball \(markdown-up 5.4.0, PicoVox 2.0.9\)
