@@ -6,12 +6,12 @@ Notes for coding agents working in this repository.
 
 Chisel is a lightweight Python WSGI application framework for building well-documented,
 schema-validated JSON web APIs. Its one runtime dependency is
-[schema-markdown](https://github.com/craigahobbs/schema-markdown-py), which supplies the
+[schema-markdown](https://github.com/craigahobbs/schema-markdown), which supplies the
 Schema Markdown parser, type validator, and query-string codec that Chisel is built around.
 
 ## python-build
 
-This is a [python-build](https://github.com/craigahobbs/python-build#readme) package. Read the python-build skill before running tests, lint, coverage, or changing the Makefile: [`../python-build/SKILL.md`](../python-build/SKILL.md) if that file exists, otherwise [https://raw.githubusercontent.com/craigahobbs/python-build/main/SKILL.md](https://raw.githubusercontent.com/craigahobbs/python-build/main/SKILL.md).
+This is a [python-build](https://github.com/craigahobbs/python-build#readme) package. Read the python-build skill before running tests, lint, or coverage, changing the Makefile, adding or upgrading a dependency, optimizing or simplifying code, or preparing a release: [`../python-build/SKILL.md`](../python-build/SKILL.md) if that file exists, otherwise [https://raw.githubusercontent.com/craigahobbs/python-build/main/SKILL.md](https://raw.githubusercontent.com/craigahobbs/python-build/main/SKILL.md).
 
 Local Makefile overrides:
 
@@ -20,6 +20,14 @@ Local Makefile overrides:
 Package-specific targets:
 
 - `make markdown-up` — re-download vendored `src/chisel/static/markdown-up.tar.gz`
+
+## Responsible Maintenance
+
+This project follows
+[Responsible Maintenance](https://craigahobbs.github.io/responsible-maintenance/): 100% unit test
+coverage, minimal total dependencies, pedantic static analysis, and no unused code. The python-build
+skill says how each is carried out here. After a meaningful code change, run its profile-guided
+optimization loop and then its simplification loop.
 
 ## Front-end
 

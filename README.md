@@ -4,6 +4,7 @@
 [![PyPI](https://img.shields.io/pypi/v/chisel)](https://pypi.org/project/chisel/)
 [![GitHub](https://img.shields.io/github/license/craigahobbs/chisel)](https://github.com/craigahobbs/chisel/blob/main/LICENSE)
 [![PyPI - Python Version](https://img.shields.io/pypi/pyversions/chisel)](https://pypi.org/project/chisel/)
+[![Responsible Maintenance](https://craigahobbs.github.io/responsible-maintenance/badge.svg)](https://craigahobbs.github.io/responsible-maintenance/)
 
 Chisel is a lightweight Python WSGI application framework built for creating well-documented,
 schema-validated JSON web APIs.
@@ -92,8 +93,3 @@ is available.
 ## Development
 
 This package is developed using [python-build](https://github.com/craigahobbs/python-build#readme).
-It was started using [python-template](https://github.com/craigahobbs/python-template#readme) as follows:
-
-~~~ sh
-template-specialize python-template/template/ chisel/ -k package chisel -k name 'Craig A. Hobbs' -k email 'craigahobbs@gmail.com' -k github 'craigahobbs' -k nomain 1
-~~~
