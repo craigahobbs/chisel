@@ -23,10 +23,6 @@ SPHINX_DOC := doc
 include Makefile.base
 
 
-# The maintainer's own packages are exempt from the minimum release age
-RELEASE_AGE_EXCLUDE := schema-markdown
-
-
 clean:
 	rm -rf Makefile.base pylintrc
 
