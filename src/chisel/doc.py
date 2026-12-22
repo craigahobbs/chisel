@@ -25,7 +25,7 @@ def create_doc_requests(requests=None, root_path='/doc', api=True, app=True, mar
     :type requests: list(~chisel.Request)
     :param str root_path: The documentation application URL root path. The default is "/doc".
     :param bool api: If True, include the documentation APIs. Two documentation APIs are added,
-        "/doc/docIndex" and "`/doc/docRequest <doc/#name=chisel_doc_request>`__".
+        "/doc/docIndex" and "`/doc/docRequest <example/#var.vName='chisel_doc_request'>`__".
     :param bool app: If True, include the documentation application.
     :param bool markdown_up: If True, include the MarkdownUp application.
     :returns: Generator of :class:`~chisel.Request`
@@ -114,7 +114,7 @@ class DocRequest(Action):
     """
     The documentation request API. This API provides all the information the documentation application needs to render
     the request documentation page. The documentation request API's documentation is `here
-    <doc/#name=chisel_doc_request>`__.
+    <example/#var.vName='chisel_doc_request'>`__.
 
     :param requests: A list of requests or None to use the application's requests
     :type requests: list(~chisel.Request)
