@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.6.16 (2026-12-30)
+
+- [9e9d7bd](https://github.com/craigahobbs/chisel/commit/9e9d7bd) - update markdown-up tarball \(markdown-up 5.4.6, BareScript 5.3.3, PicoVox 2.0.15\)
+
+- [bd1659f](https://github.com/craigahobbs/chisel/commit/bd1659f) - fix the documentation request links in the API docs - the example application's address and its vName variable
+
 ## 2.6.15 (2026-12-21)
 
 - [909b58b](https://github.com/craigahobbs/chisel/commit/909b58b) - update markdown-up tarball \(markdown-up 5.4.5, BareScript 5.3.2, PicoVox 2.0.13\)
