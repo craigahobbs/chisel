@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.6.17 (2027-01-02)
+
+- [24a7fc6](https://github.com/craigahobbs/chisel/commit/24a7fc6) - Context.reconstruct_url encodes non-ASCII paths correctly - "/caf%C3%A9" was reconstructed as "/caf%C3%83%C2%A9"
+
+- [2f549fd](https://github.com/craigahobbs/chisel/commit/2f549fd) - URL arguments are decoded once, as UTF-8 - "/doc/café" passed "cafÃ©", and "/doc/a%2541" passed "aA" instead of "a%41"; request URLs with non-ASCII characters match
+
 ## 2.6.16 (2026-12-30)
 
 - [9e9d7bd](https://github.com/craigahobbs/chisel/commit/9e9d7bd) - update markdown-up tarball \(markdown-up 5.4.6, BareScript 5.3.3, PicoVox 2.0.15\)
