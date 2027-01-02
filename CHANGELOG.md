@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.7.0 (2027-01-02)
+
+- [3b1904d](https://github.com/craigahobbs/chisel/commit/3b1904d) - request URLs match only the decoded URL path - a request URL that is a raw WSGI path, such as "/cafÃ©" for "/café", no longer matches
+
 ## 2.6.17 (2027-01-02)
 
 - [24a7fc6](https://github.com/craigahobbs/chisel/commit/24a7fc6) - Context.reconstruct_url encodes non-ASCII paths correctly - "/caf%C3%A9" was reconstructed as "/caf%C3%83%C2%A9"
