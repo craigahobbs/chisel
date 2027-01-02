@@ -11,13 +11,22 @@ from http import HTTPStatus
 from io import BytesIO
 import logging
 import re
-from urllib.parse import quote, unquote
+from urllib.parse import quote
 
 from schema_markdown import encode_query_string, JSONEncoder
 
 
 # Regular expression for matching a URL argument path segment (e.g. "{id}")
 RE_URL_ARG = re.compile(r'\{([A-Za-z][A-Za-z0-9_]*)\}')
+
+
+# Get the URL path from a WSGI path. WSGI servers pass the URL path's bytes as a latin-1 string (PEP 3333) - get the bytes
+# back, they're UTF-8. Otherwise, it's not a WSGI server's path (e.g. a test's) or it's not UTF-8 - use it as-is.
+def _decode_path_info(path_info):
+    try:
+        return path_info.encode('latin-1').decode('utf-8')
+    except UnicodeError:
+        return path_info
 
 
 class Application:
@@ -147,29 +156,32 @@ class Application:
         :rtype: tuple(chisel.Request or None, dict or None)
         """
 
+        # Request URLs match the decoded path. An exact request URL may also be the WSGI path itself.
+        url_path = _decode_path_info(path_info)
+
         # Match the request by exact URL and method
-        request = self.__request_urls.get((request_method, path_info))
+        request = self.__request_urls.get((request_method, path_info)) or self.__request_urls.get((request_method, url_path))
         if request is not None:
             return request, None
 
         # Match the request by URL regular expression and method
         for method, regex, request in self.__request_regex:
             if method is not None and method == request_method:
-                match_path = regex.fullmatch(path_info)
+                match_path = regex.fullmatch(url_path)
                 if match_path is not None:
-                    return request, {unquote(url_arg): unquote(url_value) for url_arg, url_value in match_path.groupdict().items()}
+                    return request, match_path.groupdict()
 
         # Match the request by exact URL (any method)
-        request = self.__request_urls.get((None, path_info))
+        request = self.__request_urls.get((None, path_info)) or self.__request_urls.get((None, url_path))
         if request is not None:
             return request, None
 
         # Match the request by URL regular expression (any method)
         for method, regex, request in self.__request_regex:
             if method is None:
-                match_path = regex.fullmatch(path_info)
+                match_path = regex.fullmatch(url_path)
                 if match_path is not None:
-                    return request, {unquote(url_arg): unquote(url_value) for url_arg, url_value in match_path.groupdict().items()}
+                    return request, match_path.groupdict()
 
         # No matching request
         return None, None
@@ -202,8 +214,9 @@ class Application:
         # Request not found? The request path exists if it matches an exact URL under any method or a URL regular
         # expression under another method - match_request already tried this method's and any-method's regexes.
         if request is None:
-            if path_info in self.__request_paths or \
-               any(regex.fullmatch(path_info)
+            url_path = _decode_path_info(path_info)
+            if path_info in self.__request_paths or url_path in self.__request_paths or \
+               any(regex.fullmatch(url_path)
                    for method, regex, _ in self.__request_regex if method is not None and method != request_method):
                 response = ctx.response_text(HTTPStatus.METHOD_NOT_ALLOWED)
             else:

@@ -9,9 +9,15 @@ from io import StringIO
 import logging
 from unittest import TestCase
 import unittest.mock
+from urllib.parse import unquote
 
 from chisel import Application, Context, Request
 from chisel.app import StartResponse
+
+
+# Helper function to get the PATH_INFO that a WSGI server passes for a URL path - the path's bytes as a latin-1 string (PEP 3333)
+def get_path_info(url_path):
+    return unquote(url_path, encoding='latin-1')
 
 
 class TestApplication(TestCase):
@@ -332,6 +338,73 @@ class TestApplication(TestCase):
         self.assertEqual(status, '200 OK')
         self.assertEqual(response, b'request1')
         self.assertIn('in request1', environ['wsgi.errors'].getvalue())
+
+
+    def test_request_url_args(self):
+
+        def doc(environ, unused_start_response):
+            ctx = environ[Context.ENVIRON_CTX]
+            return ctx.response_text(HTTPStatus.OK, ctx.url_args['name'])
+
+        app = Application()
+        app.add_request(Request(doc, urls=[('GET', '/doc/{name}')]))
+
+        for path_info, expected in (
+                (get_path_info('/doc/a%20b'), 'a b'),
+                (get_path_info('/doc/caf%C3%A9'), 'caf\u00e9'),
+                (get_path_info('/doc/%E6%97%A5%E6%9C%AC'), '\u65e5\u672c'),
+
+                # URL arguments are decoded only once
+                (get_path_info('/doc/100%25'), '100%'),
+                (get_path_info('/doc/a%2541'), 'a%41'),
+                (get_path_info('/doc/..%252Fa'), '..%2Fa'),
+
+                # Not UTF-8
+                (get_path_info('/doc/caf%E9'), 'caf\u00e9'),
+
+                # Not a WSGI server's path
+                ('/doc/caf\u00e9', 'caf\u00e9'),
+                ('/doc/\u65e5\u672c', '\u65e5\u672c')
+        ):
+            with self.subTest(path_info=path_info):
+                status, _, response = app.request('GET', path_info)
+                self.assertEqual(status, '200 OK')
+                self.assertEqual(response.decode('utf-8'), expected)
+
+
+    def test_request_url_non_ascii(self):
+
+        def create_request(name, urls):
+            def request(environ, unused_start_response):
+                return environ[Context.ENVIRON_CTX].response_text(HTTPStatus.OK, name)
+            return Request(request, name=name, urls=urls)
+
+        app = Application()
+        app.add_requests([
+            create_request('exact', [('GET', '/caf\u00e9')]),
+            create_request('exact_any', [(None, '/caf\u00e9/any')]),
+            create_request('args', [('GET', '/caf\u00e9/doc/{name}')]),
+            create_request('args_any', [(None, '/caf\u00e9/any/{name}')]),
+
+            # A request URL can also be a WSGI server's path
+            create_request('path_info', [('GET', get_path_info('/th%C3%A9'))])
+        ])
+
+        for request_method, url_path, expected_status, expected_response in (
+                ('GET', '/caf%C3%A9', '200 OK', b'exact'),
+                ('POST', '/caf%C3%A9/any', '200 OK', b'exact_any'),
+                ('GET', '/caf%C3%A9/doc/a', '200 OK', b'args'),
+                ('POST', '/caf%C3%A9/any/a', '200 OK', b'args_any'),
+                ('GET', '/th%C3%A9', '200 OK', b'path_info'),
+                ('POST', '/caf%C3%A9', '405 Method Not Allowed', b'Method Not Allowed'),
+                ('POST', '/caf%C3%A9/doc/a', '405 Method Not Allowed', b'Method Not Allowed'),
+                ('POST', '/th%C3%A9', '405 Method Not Allowed', b'Method Not Allowed'),
+                ('GET', '/caf%C3%A8', '404 Not Found', b'Not Found')
+        ):
+            with self.subTest(request_method=request_method, url_path=url_path):
+                status, _, response = app.request(request_method, get_path_info(url_path))
+                self.assertEqual(status, expected_status)
+                self.assertEqual(response, expected_response)
 
 
     def test_request_nested(self):
