@@ -386,7 +386,7 @@ class TestApplication(TestCase):
             create_request('args', [('GET', '/caf\u00e9/doc/{name}')]),
             create_request('args_any', [(None, '/caf\u00e9/any/{name}')]),
 
-            # A request URL can also be a WSGI server's path
+            # A URL that is the same as another URL's WSGI path
             create_request('path_info', [('GET', get_path_info('/th%C3%A9'))])
         ])
 
@@ -395,11 +395,13 @@ class TestApplication(TestCase):
                 ('POST', '/caf%C3%A9/any', '200 OK', b'exact_any'),
                 ('GET', '/caf%C3%A9/doc/a', '200 OK', b'args'),
                 ('POST', '/caf%C3%A9/any/a', '200 OK', b'args_any'),
-                ('GET', '/th%C3%A9', '200 OK', b'path_info'),
+                ('GET', '/th%C3%83%C2%A9', '200 OK', b'path_info'),
                 ('POST', '/caf%C3%A9', '405 Method Not Allowed', b'Method Not Allowed'),
                 ('POST', '/caf%C3%A9/doc/a', '405 Method Not Allowed', b'Method Not Allowed'),
-                ('POST', '/th%C3%A9', '405 Method Not Allowed', b'Method Not Allowed'),
-                ('GET', '/caf%C3%A8', '404 Not Found', b'Not Found')
+                ('POST', '/th%C3%83%C2%A9', '405 Method Not Allowed', b'Method Not Allowed'),
+                ('GET', '/caf%C3%A8', '404 Not Found', b'Not Found'),
+                ('GET', '/th%C3%A9', '404 Not Found', b'Not Found'),
+                ('POST', '/th%C3%A9', '404 Not Found', b'Not Found')
         ):
             with self.subTest(request_method=request_method, url_path=url_path):
                 status, _, response = app.request(request_method, get_path_info(url_path))

@@ -156,11 +156,11 @@ class Application:
         :rtype: tuple(chisel.Request or None, dict or None)
         """
 
-        # Request URLs match the decoded path. An exact request URL may also be the WSGI path itself.
+        # Request URLs match the decoded URL path
         url_path = _decode_path_info(path_info)
 
         # Match the request by exact URL and method
-        request = self.__request_urls.get((request_method, path_info)) or self.__request_urls.get((request_method, url_path))
+        request = self.__request_urls.get((request_method, url_path))
         if request is not None:
             return request, None
 
@@ -172,7 +172,7 @@ class Application:
                     return request, match_path.groupdict()
 
         # Match the request by exact URL (any method)
-        request = self.__request_urls.get((None, path_info)) or self.__request_urls.get((None, url_path))
+        request = self.__request_urls.get((None, url_path))
         if request is not None:
             return request, None
 
@@ -215,7 +215,7 @@ class Application:
         # expression under another method - match_request already tried this method's and any-method's regexes.
         if request is None:
             url_path = _decode_path_info(path_info)
-            if path_info in self.__request_paths or url_path in self.__request_paths or \
+            if url_path in self.__request_paths or \
                any(regex.fullmatch(url_path)
                    for method, regex, _ in self.__request_regex if method is not None and method != request_method):
                 response = ctx.response_text(HTTPStatus.METHOD_NOT_ALLOWED)
