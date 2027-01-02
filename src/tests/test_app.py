@@ -721,6 +721,28 @@ class TestContext(TestCase):
         self.assertEqual(start_response.headers, [('Content-Type', 'text/plain'), (('MY_HEADER', 'MY_VALUE'))])
 
 
+    def test_context_reconstruct_url_encode(self):
+        app = Application()
+        for script_name, path_info, expected in (
+                ('', get_path_info('/C%23%20caf%C3%A9'), 'http://localhost/C%23%20caf%C3%A9'),
+                ('', get_path_info('/%E6%97%A5%E6%9C%AC'), 'http://localhost/%E6%97%A5%E6%9C%AC'),
+                ('', get_path_info('/a%2541'), 'http://localhost/a%2541'),
+                (get_path_info('/caf%C3%A9'), '/a', 'http://localhost/caf%C3%A9/a'),
+
+                # Not a WSGI server's path
+                ('', '/caf\u00e9', 'http://localhost/caf%C3%A9'),
+                ('', '/\u65e5\u672c', 'http://localhost/%E6%97%A5%E6%9C%AC')
+        ):
+            with self.subTest(script_name=script_name, path_info=path_info):
+                ctx = Context(app, environ={
+                    'wsgi.url_scheme': 'http',
+                    'HTTP_HOST': 'localhost',
+                    'SCRIPT_NAME': script_name,
+                    'PATH_INFO': path_info
+                })
+                self.assertEqual(ctx.reconstruct_url(), expected)
+
+
     def test_context_reconstruct_url(self):
         app = Application()
 

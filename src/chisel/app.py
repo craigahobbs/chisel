@@ -583,9 +583,9 @@ class Context:
                     if environ['SERVER_PORT'] != '80':
                         url += ':' + environ['SERVER_PORT']
 
-        url += quote(environ.get('SCRIPT_NAME', ''))
+        url += quote(_decode_path_info(environ.get('SCRIPT_NAME', '')))
         if path_info is None:
-            url += quote(environ.get('PATH_INFO', ''))
+            url += quote(_decode_path_info(environ.get('PATH_INFO', '')))
         else:
             url += path_info
         if query_string is None:
